@@ -21,8 +21,18 @@ A privacy and focus extension for Safari on macOS. It blocks ads and trackers, r
 - Dark mode for any site, per site (`⌥⇧D`).
 - Reader view with light, sepia and dark themes (`⌥⇧R`).
 - Tab search, close duplicate tabs (`⌥⇧X`), save and restore tab groups (`⌥⇧S`), jump to the previous tab (`⌥⇧Q`).
+- **Study tracker and streaks:** counts time on YouTube lectures (only while the video plays) and study sites (only while you are active). A day with 1 hour or more extends your streak. A local dashboard shows a GitHub-style heatmap, streaks, sessions and a 7-day chart. See below.
 - Working-hours tracker: time per site, counted only inside the hours you set.
 - New tab page with a different nature photo each day from [Wikimedia Commons](https://commons.wikimedia.org/) featured pictures, a clock, quick notes and a to-do list.
+
+## Study tracker
+
+Open it from the popup (Study ▸ Open study dashboard) or the streak pill on the new tab page. All data stays in Safari's extension storage.
+
+- **YouTube:** time counts only while a video plays in a visible tab, never during ads or on Shorts. A video counts as a lecture when its YouTube category is Education, when it is over 10 minutes with words like "lecture" or "course" in the title, or when it is a 30+ minute Science & Technology video. The popup explains why a video did or did not count, and lets you override a video or a channel.
+- **Study sites:** coursera.org, leetcode.com, khanacademy.org and others (editable) count while you scroll, type or click. Idle time stops after 90 seconds.
+- **Streak:** a day counts when it reaches your goal (default 60 minutes). Today never breaks a streak before midnight.
+- **Dashboard:** heatmap of the last year (click a day for its breakdown and sessions), current and longest streak, week and year totals, longest focus session, and export/import of your data as JSON.
 
 ## Build and install
 

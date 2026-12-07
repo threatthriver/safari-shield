@@ -105,3 +105,29 @@ if (api.commands && api.commands.onCommand) {
     }
   });
 }
+
+// ---------- Study time ----------
+let studyQueue = Promise.resolve();
+api.runtime.onMessage.addListener((msg) => {
+  if (msg && msg.type === "study-tick") studyQueue = studyQueue.then(() => recordStudy(msg)).catch(() => {});
+});
+
+async function recordStudy({ secs, label }) {
+  const { study } = await api.storage.local.get("study");
+  const data = study || { days: {}, last: 0 };
+  const now = Date.now();
+  // Two tabs ticking at once must not count the same wall-clock second twice.
+  const sinceLast = (now - (data.last || 0)) / 1000;
+  const add = Math.max(0, Math.min(Math.min(+secs || 0, 30), sinceLast));
+  data.last = now;
+  if (add > 0) {
+    const key = SL.dayKey();
+    const day = (data.days[key] = data.days[key] || { total: 0, items: {}, sessions: [] });
+    day.total += add;
+    day.items[label] = (day.items[label] || 0) + add;
+    const last = day.sessions[day.sessions.length - 1];
+    if (last && now - last[1] < 120000) last[1] = now;
+    else day.sessions.push([now - add * 1000, now]);
+  }
+  await api.storage.local.set({ study: data });
+}

@@ -27,3 +27,7 @@ li span:first-child, li a { overflow: hidden; text-overflow: ellipsis; white-spa
 button.wide { width: 100%; padding: 6px; margin: 4px 0; border: 1px solid #ccc; border-radius: 7px; background: transparent; color: inherit; cursor: pointer; }
 li button { border: 1px solid #ccc; border-radius: 6px; background: transparent; color: inherit; cursor: pointer; padding: 2px 8px; }
 small { color: #888; margin-left: 6px; }
+
+.progress { height: 6px; border-radius: 3px; background: rgba(128,128,128,.25); margin: 4px 0 10px; overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: #30a14e; transition: width .4s; }
+#pageActions { display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }

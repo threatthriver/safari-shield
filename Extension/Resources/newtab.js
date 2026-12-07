@@ -120,3 +120,11 @@ load(false);
     api.storage.local.set({ panelOpen: !$("panel").hidden });
   });
 })();
+
+// ---------- Study streak ----------
+(async () => {
+  const [days, st] = await Promise.all([SL.getDays(), SL.getSettings()]);
+  const goal = st.goalMinutes * 60, today = (days[SL.dayKey()] || {}).total || 0, s = SL.streaks(days, goal);
+  document.getElementById("streakDays").textContent = s.current;
+  document.getElementById("streakProg").textContent = s.todayDone ? "goal done" : `${SL.fmt(today)} / ${SL.fmt(goal)}`;
+})();

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><title>Study · SAFARI Shield</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Study</h1>
+    <p>Time on lectures and study sites. A day extends your streak once it reaches <b id="goalLabel"></b>.</p>
+  </header>
+
+  <section class="cards">
+    <div class="card ring-card">
+      <svg viewBox="0 0 100 100" class="ring" aria-hidden="true">
+        <circle cx="50" cy="50" r="42" class="track"/><circle id="arc" cx="50" cy="50" r="42" class="arc"/>
+      </svg>
+      <div class="ring-text"><div class="v" id="today">0m</div><div class="s" id="todayGoal"></div></div>
+    </div>
+    <div class="card"><div class="k">Current streak</div><div class="v" id="cur">0 days</div><div class="s" id="curNote"></div></div>
+    <div class="card"><div class="k">Longest streak</div><div class="v" id="longest">0 days</div></div>
+    <div class="card"><div class="k">This week</div><div class="v" id="week">0m</div></div>
+    <div class="card"><div class="k">Last 365 days</div><div class="v" id="total">0m</div><div class="s" id="activeDays"></div></div>
+    <div class="card"><div class="k">Longest session</div><div class="v" id="session">0m</div><div class="s">continuous focus</div></div>
+  </section>
+
+  <section class="panel">
+    <h2>Activity</h2>
+    <div class="heat-wrap">
+      <div id="months" class="months"></div>
+      <div class="heat-body">
+        <div class="weekdays"><span>Mon</span><span>Wed</span><span>Fri</span></div>
+        <div id="heat" class="heat"></div>
+      </div>
+    </div>
+    <div class="legend">Less <i class="cell l0"></i><i class="cell l1"></i><i class="cell l2"></i><i class="cell l3"></i><i class="cell l4"></i> More</div>
+  </section>
+
+  <section class="two">
+    <div class="panel">
+      <h2 id="detailTitle">Today</h2>
+      <div id="detailTotal" class="detail-total"></div>
+      <ul id="items" class="items"></ul>
+      <h3>Sessions</h3>
+      <ul id="sessions" class="sessions"></ul>
+    </div>
+    <div class="panel">
+      <h2>Last 7 days</h2>
+      <div id="bars" class="bars"></div>
+    </div>
+  </section>
+
+  <section class="panel settings">
+    <h2>Settings</h2>
+    <label class="field">Daily goal (minutes)
+      <input type="number" id="goal" min="5" max="1440" step="5">
+    </label>
+    <label class="check"><input type="checkbox" id="allYT"> Count all YouTube watch time, not just lectures</label>
+    <label class="field">Study sites (one per line)
+      <textarea id="sites" rows="6" spellcheck="false"></textarea>
+    </label>
+    <p class="note">YouTube videos count when they play and look like a lecture: category Education, long videos with words like "lecture" or "course", or videos and channels you mark in the toolbar popup.</p>
+    <div class="actions">
+      <button id="save">Save settings</button>
+      <button id="export">Export data</button>
+      <label class="btn">Import data<input type="file" id="import" accept="application/json" hidden></label>
+    </div>
+    <p id="status" class="note"></p>
+  </section>
+</main>
+<script src="studylib.js"></script>
+<script src="dashboard.js"></script>
+</body></html>

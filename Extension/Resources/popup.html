@@ -7,6 +7,7 @@
   </header>
   <nav>
     <button data-tab="shield" class="on">Shield</button>
+    <button data-tab="study">Study</button>
     <button data-tab="tabs">Tabs</button>
     <button data-tab="time">Time</button>
   </nav>
@@ -21,6 +22,16 @@
     <label class="row"><span>Block Shorts</span><input type="checkbox" data-key="blockShorts"></label>
     <label class="row"><span>Hide promos &amp; ads</span><input type="checkbox" data-key="blockPromos"></label>
     <label class="row"><span>Pause when tab is hidden</span><input type="checkbox" data-key="autoPause"></label>
+  </section>
+
+  <section id="study" hidden>
+    <h1>Today <span id="studyToday">0m</span></h1>
+    <div class="progress"><i id="studyBar"></i></div>
+    <p class="hint"><b id="streakNum">0</b>-day streak · <span id="streakNote"></span></p>
+    <h2>This page</h2>
+    <p id="pageStatus" class="hint">Checking…</p>
+    <div id="pageActions"></div>
+    <button class="wide" id="openDash">Open study dashboard</button>
   </section>
 
   <section id="tabs" hidden>
@@ -39,6 +50,7 @@
     <button class="wide" id="reset">Clear today</button>
   </section>
 
+  <script src="studylib.js"></script>
   <script src="tabutil.js"></script>
   <script src="popup.js"></script>
 </body></html>

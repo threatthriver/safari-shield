@@ -60,3 +60,13 @@ h2 { font-size: 15px; margin: 0 0 14px; } h3 { font-size: 12px; color: var(--mut
 .actions button, .btn { padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font: inherit; cursor: pointer; }
 #save { background: var(--accent); border-color: var(--accent); color: #fff; }
 @media (max-width: 900px) { .cards { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } }
+
+.pill { font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 999px; background: var(--l0); color: var(--muted); margin-left: 8px; }
+.pill.on { background: var(--l1); color: var(--fg); }
+.beh { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; } @media (max-width: 760px) { .beh { grid-template-columns: 1fr; } }
+.state { font-size: 22px; font-weight: 600; } .state.good { color: var(--accent); } .state.bad { color: #d29922; }
+.metrics { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 12px 0 0; } .metrics dt { color: var(--muted); } .metrics dd { margin: 0; text-align: right; font-weight: 600; }
+.coach p { margin: 0 0 8px; } .coach ul { margin: 0 0 8px; padding-left: 18px; } .coach li { margin: 4px 0; } .coach .tip { padding: 8px 10px; border-radius: 8px; background: var(--l0); }
+#behaviour button { padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font: inherit; cursor: pointer; }
+#behaviour button:disabled { opacity: .5; cursor: default; }
+.settings input[type=text], .settings input[type=password] { display: block; width: 100%; max-width: 420px; margin-top: 4px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font: inherit; }

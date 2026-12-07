@@ -135,7 +135,8 @@ async function renderStudy() {
     addBtn(info.study ? "Don't count this video" : "Count this video as study", () => update((c) => { c.videoOverrides[info.id] = !info.study; }));
     if (info.channel) addBtn(info.study ? `Never count ${info.channel}` : `Always count ${info.channel}`, () => update((c) => { c.channelOverrides[info.channel] = !info.study; }));
   } else {
-    status.textContent = info.study ? `${info.host} counts as a study site while you are active on it.` : `${info.host} is not a study site.`;
+    status.textContent = info.study ? `${info.host} counts as a study site while you are active on it.`
+      : info.distract ? `${info.host} counts as a distraction site.` : `${info.host} is not tracked.`;
     addBtn(info.study ? "Stop counting this site" : "Count this site as study", () => update((c) => {
       c.sites = info.study ? c.sites.filter((x) => !(info.host === x || info.host.endsWith("." + x))) : [...new Set([...c.sites, info.host])];
     }));

@@ -108,26 +108,85 @@ if (api.commands && api.commands.onCommand) {
 
 // ---------- Study time ----------
 let studyQueue = Promise.resolve();
-api.runtime.onMessage.addListener((msg) => {
-  if (msg && msg.type === "study-tick") studyQueue = studyQueue.then(() => recordStudy(msg)).catch(() => {});
-});
+const enqueue = (fn) => { studyQueue = studyQueue.then(fn).catch(() => {}); };
 
-async function recordStudy({ secs, label }) {
+api.runtime.onMessage.addListener((msg) => {
+  if (msg && msg.type === "study-tick") enqueue(() => recordStudy(msg));
+});
+api.tabs.onActivated.addListener(() => enqueue(() => recordSwitch()));
+
+async function loadStudy() {
   const { study } = await api.storage.local.get("study");
-  const data = study || { days: {}, last: 0 };
-  const now = Date.now();
+  return study || { days: {}, last: 0 };
+}
+const blankDay = () => ({ total: 0, items: {}, sessions: [], distractTotal: 0, distract: {}, switches: 0 });
+
+async function recordSwitch() {
+  const data = await loadStudy(), key = SL.dayKey();
+  const day = (data.days[key] = Object.assign(blankDay(), data.days[key]));
+  day.switches += 1;
+  await api.storage.local.set({ study: data });
+}
+
+async function recordStudy({ secs, label, kind }) {
+  const data = await loadStudy(), now = Date.now();
   // Two tabs ticking at once must not count the same wall-clock second twice.
   const sinceLast = (now - (data.last || 0)) / 1000;
   const add = Math.max(0, Math.min(Math.min(+secs || 0, 30), sinceLast));
   data.last = now;
   if (add > 0) {
     const key = SL.dayKey();
-    const day = (data.days[key] = data.days[key] || { total: 0, items: {}, sessions: [] });
-    day.total += add;
-    day.items[label] = (day.items[label] || 0) + add;
-    const last = day.sessions[day.sessions.length - 1];
-    if (last && now - last[1] < 120000) last[1] = now;
-    else day.sessions.push([now - add * 1000, now]);
+    const day = (data.days[key] = Object.assign(blankDay(), data.days[key]));
+    if (kind === "distract") {
+      day.distractTotal += add;
+      day.distract[label] = (day.distract[label] || 0) + add;
+    } else {
+      day.total += add;
+      day.items[label] = (day.items[label] || 0) + add;
+      const last = day.sessions[day.sessions.length - 1];
+      if (last && now - last[1] < 120000) last[1] = now;
+      else day.sessions.push([now - add * 1000, now]);
+    }
   }
   await api.storage.local.set({ study: data });
+}
+
+// ---------- Lecture detection with the local model ----------
+const CLASSIFY_SYSTEM = "You decide whether a YouTube video is educational study material: a lecture, course, tutorial, or a clear explanation of a concept that a student would learn from, even if short. Music, children's songs and nursery rhymes, gaming, vlogs, comedy, reaction, news, sports highlights and casual entertainment are NOT educational. Answer only with JSON. Keep the reason under 12 words.";
+const CLASSIFY_SCHEMA = {
+  type: "object",
+  properties: {
+    educational: { type: "boolean" },
+    kind: { enum: ["lecture", "tutorial", "documentary", "entertainment", "music", "gaming", "news", "vlog", "other"] },
+    reason: { type: "string" },
+  },
+  required: ["educational", "kind", "reason"],
+};
+let llmQueue = Promise.resolve();
+
+api.runtime.onMessage.addListener((msg) => {
+  if (!msg || msg.type !== "classify-video") return;
+  // One request at a time: the local server has a single slot.
+  const job = llmQueue.then(() => classifyVideo(msg.id, msg.meta));
+  llmQueue = job.catch(() => {});
+  return job.catch(() => null);
+});
+
+async function classifyVideo(id, m) {
+  const { verdicts = {} } = await api.storage.local.get("verdicts");
+  if (verdicts[id]) return verdicts[id];
+  const user = `Title: ${m.title}\nChannel: ${m.channel}\nYouTube category: ${m.category}\nLength: ${Math.round(m.seconds / 60)} minutes\nDescription: ${m.description}`;
+  const text = await SL.llmChat({
+    messages: [{ role: "system", content: CLASSIFY_SYSTEM }, { role: "user", content: user }],
+    max_tokens: 120,
+    response_format: { type: "json_schema", json_schema: { name: "verdict", schema: CLASSIFY_SCHEMA } },
+  });
+  const v = JSON.parse(text);
+  const verdict = { study: !!v.educational, kind: v.kind, reason: String(v.reason || "").slice(0, 120), at: Date.now() };
+  const fresh = (await api.storage.local.get("verdicts")).verdicts || {};
+  fresh[id] = verdict;
+  const ids = Object.keys(fresh);
+  if (ids.length > 500) for (const old of ids.sort((a, b) => fresh[a].at - fresh[b].at).slice(0, ids.length - 500)) delete fresh[old];
+  await api.storage.local.set({ verdicts: fresh });
+  return verdict;
 }

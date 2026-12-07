@@ -55,11 +55,79 @@ function render() {
   renderHeat(today, goal, secsOf);
   renderDetail(goal);
   renderBars(today, goal, secsOf);
+  renderBehaviour(today);
 
   $("goal").value = settings.goalMinutes;
   $("allYT").checked = !!settings.countAllYouTube;
   $("sites").value = settings.sites.join("\n");
+  $("distractSites").value = (settings.distractSites || []).join("\n");
+  $("llmOn").checked = settings.llmEnabled;
+  $("llmUrl").value = settings.llmUrl;
+  $("llmKey").value = settings.llmKey;
 }
+
+// ---------- Behaviour ----------
+const pct = (x) => (x === null ? "–" : `${Math.round(x * 100)}%`);
+const hourName = (h) => (h === null ? "–" : `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`);
+let behaviourData = null;
+
+function renderBehaviour(today) {
+  const b = (behaviourData = SL.behaviour(days, today)), m = b.today;
+  $("state").textContent = b.label.name;
+  $("state").className = `state ${["Deep focus", "Steady"].includes(b.label.name) ? "good" : ["Distracted", "Scattered"].includes(b.label.name) ? "bad" : ""}`;
+  $("stateNote").textContent = b.label.note;
+  $("mRatio").textContent = pct(m.focusRatio);
+  $("mSwitch").textContent = m.switchesPerHour === null ? "–" : `${Math.round(m.switchesPerHour)} / hour`;
+  $("mDistract").textContent = SL.fmt(m.distract);
+  $("mHour").textContent = hourName(b.bestHour);
+  $("mDay").textContent = b.bestWeekday === null ? "–" : WEEKDAYS[b.bestWeekday];
+  $("distractions").replaceChildren(...(b.topDistractions.length ? b.topDistractions.map(([l, s]) => {
+    const li = el("li"); li.append(el("span", l), el("span", SL.fmt(s))); return li;
+  }) : [el("li", "None tracked yet.", "empty")]));
+  SL.llmHealth().then((h) => { $("aiStatus").textContent = h.ok ? "Local AI online" : `Local AI: ${h.why}`; $("aiStatus").className = `pill${h.ok ? " on" : ""}`; });
+  showCoach();
+}
+
+const COACH_SCHEMA = {
+  type: "object",
+  properties: { summary: { type: "string" }, insights: { type: "array", items: { type: "string" } }, suggestion: { type: "string" } },
+  required: ["summary", "insights", "suggestion"],
+};
+function showCoach(c) {
+  const box = $("coach");
+  if (!c) { c = (window.__coach); if (!c) return; }
+  const ul = el("ul"); for (const i of c.insights.slice(0, 4)) ul.appendChild(el("li", i));
+  box.replaceChildren(el("p", c.summary), ul, el("p", c.suggestion, "tip"));
+}
+$("coachBtn").addEventListener("click", async () => {
+  const btn = $("coachBtn"); btn.disabled = true; btn.textContent = "Thinking…";
+  try {
+    const b = behaviourData, mins = (s) => Math.round(s / 60);
+    const facts = {
+      goal_minutes: settings.goalMinutes, state_today: b.label.name,
+      last_7_days: b.week.map((d) => ({ day: SL.parseKey(d.day).toLocaleDateString([], { weekday: "short" }), study_min: mins(d.study),
+        distraction_min: mins(d.distract), longest_session_min: mins(d.longest), tab_switches: d.switches })),
+      best_hour: hourName(b.bestHour), best_weekday: b.bestWeekday === null ? null : WEEKDAYS[b.bestWeekday],
+      top_distractions_last_60_days: b.topDistractions.map(([l, s]) => `${l}: ${mins(s)} min`),
+      current_streak_days: SL.streaks(days, settings.goalMinutes * 60).current,
+    };
+    const text = await SL.llmChat({
+      messages: [
+        { role: "system", content: "You are a concise study coach. Use only the numbers given. Do not invent data. Be specific and kind. Summary: one sentence under 25 words. Insights: 3 short sentences under 20 words each. Suggestion: one concrete action for tomorrow under 25 words." },
+        { role: "user", content: JSON.stringify(facts) },
+      ],
+      temperature: 0.3, max_tokens: 300,
+      response_format: { type: "json_schema", json_schema: { name: "coach", schema: COACH_SCHEMA } },
+    });
+    window.__coach = JSON.parse(text);
+    await SL.ext.storage.local.set({ coach: { day: SL.dayKey(), ...window.__coach } });
+    showCoach();
+  } catch (err) {
+    $("coach").replaceChildren(el("p", `Could not reach the local model: ${err.message}`, "empty"));
+  }
+  btn.disabled = false; btn.textContent = "Generate insights";
+});
+SL.ext.storage.local.get("coach").then(({ coach }) => { if (coach) { window.__coach = coach; showCoach(); } });
 
 function renderHeat(today, goal, secsOf) {
   const heat = $("heat"), months = $("months");
@@ -123,7 +191,9 @@ function renderBars(today, goal, secsOf) {
 $("save").addEventListener("click", async () => {
   const sites = $("sites").value.split("\n").map((s) => s.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "")).filter(Boolean);
   const goalMinutes = Math.max(5, Math.min(1440, parseInt($("goal").value, 10) || 60));
-  await SL.saveSettings({ ...settings, goalMinutes, sites: [...new Set(sites)], countAllYouTube: $("allYT").checked });
+  const clean = (id) => $(id).value.split("\n").map((s) => s.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "")).filter(Boolean);
+  await SL.saveSettings({ ...settings, goalMinutes, sites: [...new Set(sites)], distractSites: [...new Set(clean("distractSites"))],
+    countAllYouTube: $("allYT").checked, llmEnabled: $("llmOn").checked, llmUrl: $("llmUrl").value.trim() || SL.DEFAULTS.llmUrl, llmKey: $("llmKey").value.trim() });
   $("status").textContent = "Saved.";
   load();
 });

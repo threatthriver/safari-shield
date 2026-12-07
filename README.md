@@ -34,6 +34,23 @@ Open it from the popup (Study ▸ Open study dashboard) or the streak pill on th
 - **Streak:** a day counts when it reaches your goal (default 60 minutes). Today never breaks a streak before midnight.
 - **Dashboard:** heatmap of the last year (click a day for its breakdown and sessions), current and longest streak, week and year totals, longest focus session, and export/import of your data as JSON.
 
+## Local AI (optional)
+
+SAFARI Shield can use [LFM3-1.7B](https://huggingface.co/LiquidAI/LFM3-1.7B) (4-bit, 1.1 GB) running on your own Mac through `llama.cpp`. It does two jobs, and nothing leaves your machine.
+
+- **Lecture detection:** for each YouTube video it reads the title, channel, category, length and description and decides whether it is study material. It answers once per video and the answer is cached. If the model is off, the keyword rules above decide. In a 14-video test it got 13 right and mistook one nursery-rhyme video for a lecture. Use the popup override when it is wrong.
+- **Behaviour insights:** the dashboard labels your day (Deep focus, Steady, Scattered, Distracted) from plain numbers: focus ratio, tab switches per hour, longest session and time on distraction sites. The model then writes a short coaching note from those numbers. The label itself does not depend on the model. Small models can misread numbers, so treat the note as a prompt to look at the charts, not as fact.
+
+Setup (needs Homebrew, about 1.1 GB download):
+
+```sh
+./llm/setup.sh     # installs llama.cpp, downloads the model, creates an API key
+./llm/start.sh     # starts the server on 127.0.0.1:8081 (about 1.3 GB of RAM while running)
+./llm/stop.sh
+```
+
+Then paste the key printed by setup (also in `~/.safari-shield/llm.key`) into the dashboard under Settings > Local AI. The server only listens on localhost and rejects requests without the key, so web pages cannot use it. On an 8 GB Mac, stop the server when you are not using it.
+
 ## Build and install
 
 You need macOS 14 or later, Safari, and the Xcode command line tools (`xcode-select --install`). Full Xcode is not required.

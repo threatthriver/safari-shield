@@ -1,0 +1,68 @@
+<p align="center"><img src="docs/icon.png" width="128" alt="SAFARI Shield icon"></p>
+
+# SAFARI Shield
+
+A privacy and focus extension for Safari on macOS. It blocks ads and trackers, rejects cookie banners, removes YouTube Shorts, and adds a daily nature wallpaper to your new tab page. Everything runs locally. It has no accounts, no analytics and no server.
+
+## Features
+
+**Privacy**
+- Ad and tracker blocking through a Safari content blocker (about 110 rules, list in [`Shield/trackers.txt`](Shield/trackers.txt)).
+- Auto-rejects cookie banners (OneTrust, Cookiebot, Didomi and others) and hides the rest.
+- Strips tracking parameters (`utm_*`, `fbclid`, `gclid`, and similar) from the address bar and links.
+- Toolbar badge showing how many known tracker hosts a page tried to load. It counts script, image and frame tags, so it can miss requests made from inside scripts.
+
+**YouTube**
+- Blocks Shorts (shelves, sidebar entry, search results) and redirects `/shorts/ID` to the normal player.
+- Hides promo banners and ad slots around the player.
+- Pauses the video when the tab is hidden and resumes it when you return.
+
+**Productivity**
+- Dark mode for any site, per site (`⌥⇧D`).
+- Reader view with light, sepia and dark themes (`⌥⇧R`).
+- Tab search, close duplicate tabs (`⌥⇧X`), save and restore tab groups (`⌥⇧S`), jump to the previous tab (`⌥⇧Q`).
+- Working-hours tracker: time per site, counted only inside the hours you set.
+- New tab page with a different nature photo each day from [Wikimedia Commons](https://commons.wikimedia.org/) featured pictures, a clock, quick notes and a to-do list.
+
+## Build and install
+
+You need macOS 14 or later, Safari, and the Xcode command line tools (`xcode-select --install`). Full Xcode is not required.
+
+```sh
+git clone https://github.com/threatthriver/safari-shield.git
+cd safari-shield
+./build.sh
+mkdir -p ~/Applications && cp -R build/SafariShield.app ~/Applications/
+open ~/Applications/SafariShield.app
+```
+
+The app is signed ad hoc, so it only runs on the Mac that built it. Then:
+
+1. Safari ▸ Settings ▸ Advanced: tick "Show features for web developers".
+2. Develop ▸ Allow Unsigned Extensions (Safari asks again after each restart).
+3. Safari ▸ Settings ▸ Extensions: enable **SAFARI Shield** and **SAFARI Shield Blocker**, and allow SAFARI Shield on all websites.
+4. Safari ▸ Settings ▸ General: set new windows and tabs to "Extension New Tab Page".
+
+If you fork this, change the bundle IDs (`com.aniket.SafariShield*`) in `App/Info.plist`, `Handler/Info.plist`, `Blocker/Info.plist` and `App/main.swift`.
+
+## Layout
+
+| Path | What it is |
+| --- | --- |
+| `Extension/Resources/` | Web extension: manifest, content scripts, popup, new tab page |
+| `Handler/`, `Blocker/`, `App/` | Small Swift targets: extension handler, content blocker, host app |
+| `Shield/` | `trackers.txt` and `generate.py`, which produce the blocker rules and the page-side tracker list |
+| `Icon/` | Icon generator (`make_icon.swift`) and output |
+| `build.sh` | Builds and signs everything with `swiftc` and `codesign` |
+
+## Privacy
+
+The extension sends no data anywhere. The only network request it makes itself is to `commons.wikimedia.org` for the daily wallpaper. Settings, notes and time data stay in Safari's extension storage.
+
+## Contributing
+
+Issues and pull requests are welcome. Good first changes are new tracker hosts in `Shield/trackers.txt` and new cookie-banner selectors in `Extension/Resources/site.js` and `site.css`. YouTube changes its markup often, so Shorts and promo selectors in `youtube.css` need regular updates.
+
+## License
+
+[MIT](LICENSE)

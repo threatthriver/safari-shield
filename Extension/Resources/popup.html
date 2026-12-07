@@ -1,0 +1,44 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="popup.css"></head>
+<body>
+  <header>
+    <div class="site" id="site">SAFARI Shield</div>
+    <div class="count"><b id="trackers">0</b> trackers on this page</div>
+  </header>
+  <nav>
+    <button data-tab="shield" class="on">Shield</button>
+    <button data-tab="tabs">Tabs</button>
+    <button data-tab="time">Time</button>
+  </nav>
+
+  <section id="shield">
+    <label class="row"><span>Dark mode on this site</span><input type="checkbox" id="dark"></label>
+    <button class="wide" id="reader">Reader view <small>⌥⇧R</small></button>
+    <h2>Privacy</h2>
+    <label class="row"><span>Auto-reject cookie banners</span><input type="checkbox" data-key="blockCookies"></label>
+    <label class="row"><span>Strip tracking parameters</span><input type="checkbox" data-key="stripParams"></label>
+    <h2>YouTube</h2>
+    <label class="row"><span>Block Shorts</span><input type="checkbox" data-key="blockShorts"></label>
+    <label class="row"><span>Hide promos &amp; ads</span><input type="checkbox" data-key="blockPromos"></label>
+    <label class="row"><span>Pause when tab is hidden</span><input type="checkbox" data-key="autoPause"></label>
+  </section>
+
+  <section id="tabs" hidden>
+    <input id="search" type="search" placeholder="Jump to a tab…">
+    <ul id="tablist"></ul>
+    <button class="wide" id="dupes">Close duplicate tabs <small>⌥⇧X</small></button>
+    <h2>Tab groups</h2>
+    <div class="save"><input id="groupName" placeholder="Group name"><button id="saveGroup">Save</button></div>
+    <ul id="groups"></ul>
+  </section>
+
+  <section id="time" hidden>
+    <h1>Today <span id="total">0m</span></h1>
+    <p class="hint">Working hours <input id="start" type="number" min="0" max="23"> – <input id="end" type="number" min="1" max="24"></p>
+    <ul id="list"></ul>
+    <button class="wide" id="reset">Clear today</button>
+  </section>
+
+  <script src="tabutil.js"></script>
+  <script src="popup.js"></script>
+</body></html>

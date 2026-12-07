@@ -1,0 +1,29 @@
+* { box-sizing: border-box; }
+body { font: 13px -apple-system, system-ui, sans-serif; width: 320px; margin: 0; padding: 12px; color: #1d1d1f; }
+@media (prefers-color-scheme: dark) {
+  body { background: #1e1e1e; color: #f5f5f7; }
+  input, button { background: #333; color: inherit; border-color: #555; }
+  nav button.on { background: #0a64d8; color: #fff; }
+}
+header { margin-bottom: 10px; }
+.site { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.count { color: #888; }
+nav { display: flex; gap: 4px; margin-bottom: 10px; }
+nav button { flex: 1; padding: 5px; border: 1px solid #ccc; border-radius: 7px; background: transparent; color: inherit; cursor: pointer; }
+nav button.on { background: #0a64d8; color: #fff; border-color: #0a64d8; }
+h1 { font-size: 15px; margin: 0 0 8px; display: flex; justify-content: space-between; }
+h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #888; margin: 14px 0 4px; }
+.hint { color: #888; margin: 0 0 8px; }
+.row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; }
+input[type=number] { width: 42px; }
+input[type=search], .save input { width: 100%; padding: 5px 8px; border: 1px solid #ccc; border-radius: 7px; margin-bottom: 6px; }
+ul { list-style: none; margin: 0 0 8px; padding: 0; }
+li { display: flex; justify-content: space-between; align-items: center; padding: 4px 2px; gap: 8px; }
+li span:first-child, li a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+#tablist { max-height: 170px; overflow-y: auto; }
+#tablist li { cursor: pointer; border-radius: 6px; } #tablist li:hover { background: rgba(128,128,128,.18); }
+#tablist li.active { font-weight: 600; }
+.save { display: flex; gap: 6px; } .save input { margin: 0; }
+button.wide { width: 100%; padding: 6px; margin: 4px 0; border: 1px solid #ccc; border-radius: 7px; background: transparent; color: inherit; cursor: pointer; }
+li button { border: 1px solid #ccc; border-radius: 6px; background: transparent; color: inherit; cursor: pointer; padding: 2px 8px; }
+small { color: #888; margin-left: 6px; }

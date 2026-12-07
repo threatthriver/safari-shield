@@ -1,0 +1,26 @@
+/* Dark mode for any site: invert the page, then re-invert media so it keeps its colours. */
+html[data-ss-dark] { filter: invert(1) hue-rotate(180deg) !important; background: #fff; }
+html[data-ss-dark] img, html[data-ss-dark] picture, html[data-ss-dark] video, html[data-ss-dark] canvas,
+html[data-ss-dark] iframe, html[data-ss-dark] [style*="background-image"] { filter: invert(1) hue-rotate(180deg) !important; }
+
+/* Cookie banners (also auto-rejected by site.js). */
+html[data-ss-hide-cookies] #onetrust-banner-sdk,
+html[data-ss-hide-cookies] #onetrust-consent-sdk,
+html[data-ss-hide-cookies] #CybotCookiebotDialog,
+html[data-ss-hide-cookies] #CookieBanner,
+html[data-ss-hide-cookies] #cookie-law-info-bar,
+html[data-ss-hide-cookies] #cookiescript_injected,
+html[data-ss-hide-cookies] #didomi-host,
+html[data-ss-hide-cookies] #usercentrics-root,
+html[data-ss-hide-cookies] #truste-consent-track,
+html[data-ss-hide-cookies] #qc-cmp2-container,
+html[data-ss-hide-cookies] .cc-window,
+html[data-ss-hide-cookies] .cookie-banner,
+html[data-ss-hide-cookies] .cookie-consent,
+html[data-ss-hide-cookies] .cookie-notice,
+html[data-ss-hide-cookies] .osano-cm-window,
+html[data-ss-hide-cookies] .fc-consent-root,
+html[data-ss-hide-cookies] .truste_overlay,
+html[data-ss-hide-cookies] .sp_veil,
+html[data-ss-hide-cookies] .onetrust-pc-dark-filter { display: none !important; }
+html[data-ss-hide-cookies] body { overflow-y: auto !important; }
